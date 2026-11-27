@@ -1,0 +1,1768 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Khaas Harvest</title>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-dark: #0f5c2b;
+      --primary-soft: #ecfdf3;
+      --primary-tint: #dcfce7;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --info: #0284c7;
+      --info-soft: #e0f2fe;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.07);
+      --shadow-md: 0 6px 20px rgba(15, 92, 43, 0.08);
+      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* Setup Warning */
+    .config-warning {
+      background: #fef3c7;
+      color: #92400e;
+      border-bottom: 2px solid #f59e0b;
+      padding: 12px 18px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Auth Screen */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #ecfdf3 0%, #d1fae5 50%, #f0fdf4 100%);
+    }
+
+    .auth-card {
+      background: #fff;
+      width: 100%;
+      max-width: 430px;
+      border-radius: var(--radius-lg);
+      padding: 36px 30px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid #d1fae5;
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .auth-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #22c55e);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .auth-brand h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .auth-brand p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .auth-error {
+      background: var(--danger-soft);
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* Forms & Inputs */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 7px;
+    }
+
+    /* Dashboard Layout */
+    .dashboard-shell {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      padding: 7px 15px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .nav-tab.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-email-badge {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--primary-tint);
+    }
+
+    .main-content {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 50px;
+    }
+
+    /* Statistics Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card strong {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    /* Cards & Sections */
+    .panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #fafdfb;
+    }
+
+    .panel-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-body {
+      padding: 22px;
+    }
+
+    /* Product Form Grid */
+    .product-form-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .discount-preview-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-tint);
+      border-radius: 9px;
+      padding: 10px 14px;
+      margin-bottom: 15px;
+      font-size: 0.86rem;
+      color: var(--primary-dark);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Image URL Preview Box */
+    .image-preview-panel {
+      background: #f9fafb;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .image-preview-frame {
+      width: 100%;
+      height: 230px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .image-preview-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .preview-placeholder {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      padding: 16px;
+    }
+
+    .img-status-msg {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 8px;
+      display: none;
+      text-align: left;
+    }
+
+    .img-status-msg.valid {
+      display: block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-tint);
+    }
+
+    .img-status-msg.error {
+      display: block;
+      background: var(--danger-soft);
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .img-status-msg.loading {
+      display: block;
+      background: var(--info-soft);
+      color: #075985;
+    }
+
+    /* Table Controls & Table */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th, td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.89rem;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f9fafb;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    tr:hover td {
+      background: #fafdfb;
+    }
+
+    .table-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #f3f4f6;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      text-transform: uppercase;
+    }
+
+    .status-pill.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-tint);
+    }
+
+    .status-pill.inactive {
+      background: #f3f4f6;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge-discount {
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 5px;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Order Status Badges */
+    .order-status-select {
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    /* Delete Confirmation Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.58);
+      backdrop-filter: blur(3px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 1500;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: #111827;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .toast.success {
+      background: var(--primary-dark);
+      border-left: 4px solid #4ade80;
+    }
+
+    .toast.error {
+      background: #991b1b;
+      border-left: 4px solid #f87171;
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .product-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        padding: 12px 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="configWarning" class="config-warning">
+    ⚠️ Firebase is not configured yet. Please paste your Firebase Web App credentials inside <code>admin.htm</code>.
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- ADMIN LOGIN SCREEN                                                  -->
+  <!-- =================================================================== -->
+  <div id="authSection" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Khaas Harvest Admin</h1>
+          <p>Authorized Administrator Login</p>
+        </div>
+      </div>
+
+      <div id="authErrorBox" class="auth-error"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Admin Email</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="admin@khaasharvest.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 4px;">
+          🔐 Sign In to Dashboard
+        </button>
+      </form>
+
+      <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--text-muted);">
+        <span>Protected by Firebase Auth &amp; Firestore Rules</span>
+        <a href="index.html" style="color: var(--primary); font-weight: 700; text-decoration: none;">← Storefront</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- ADMIN DASHBOARD                                                     -->
+  <!-- =================================================================== -->
+  <div id="dashboardSection" class="dashboard-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="auth-logo" style="width:36px; height:36px;">🌿</div>
+          <div>
+            <strong style="color:var(--primary-dark); font-size:1.05rem;">Khaas Harvest</strong>
+            <div style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">ADMIN DASHBOARD</div>
+          </div>
+        </div>
+
+        <div class="nav-tabs">
+          <button type="button" class="nav-tab active" data-tab="productsTab">📦 Products</button>
+          <button type="button" class="nav-tab" data-tab="ordersTab">🧾 Orders (<span id="tabOrderCount">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="admin-email-badge" id="adminEmailDisplay">admin</span>
+        <a href="index.html" target="_blank" class="btn btn-secondary btn-sm">↗ View Website</a>
+        <button type="button" id="logoutBtn" class="btn btn-danger btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Statistics Cards -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div>
+            <span>Total Products</span>
+            <strong id="statTotalProducts">0</strong>
+          </div>
+          <div class="stat-icon" style="background: #ecfdf3; color: #15803d;">📦</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <span>Active Products</span>
+            <strong id="statActiveProducts">0</strong>
+          </div>
+          <div class="stat-icon" style="background: #dcfce7; color: #166534;">✅</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <span>Inactive Products</span>
+            <strong id="statInactiveProducts">0</strong>
+          </div>
+          <div class="stat-icon" style="background: #f3f4f6; color: #4b5563;">⏸️</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <span>Total Orders</span>
+            <strong id="statTotalOrders">0</strong>
+          </div>
+          <div class="stat-icon" style="background: #fef3c7; color: #b45309;">🛒</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <span>Total Customers</span>
+            <strong id="statTotalCustomers">0</strong>
+          </div>
+          <div class="stat-icon" style="background: #e0f2fe; color: #0369a1;">👥</div>
+        </div>
+      </section>
+
+      <!-- TAB 1: PRODUCTS MANAGEMENT -->
+      <div id="productsTab">
+        <!-- Add / Edit Product Form -->
+        <section class="panel" id="productFormPanel">
+          <div class="panel-header">
+            <h2 id="formPanelTitle">➕ Add New Product</h2>
+            <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-sm" style="display: none;">✕ Cancel Edit</button>
+          </div>
+          <div class="panel-body">
+            <form id="productForm" class="product-form-grid">
+              <div>
+                <input type="hidden" id="editingProductId" value="" />
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="prodName">Product Name *</label>
+                    <input type="text" id="prodName" class="form-control" placeholder="e.g. Organic Sundarban Honey (500g)" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="prodCategory">Category *</label>
+                    <select id="prodCategory" class="form-control" required>
+                      <option value="">Select Category</option>
+                      <option value="Organic Food">Organic Food</option>
+                      <option value="Honey & Sweeteners">Honey &amp; Sweeteners</option>
+                      <option value="Cooking Oil & Ghee">Cooking Oil &amp; Ghee</option>
+                      <option value="Rice & Grains">Rice &amp; Grains</option>
+                      <option value="Spices & Herbs">Spices &amp; Herbs</option>
+                      <option value="Poultry & Meat">Poultry &amp; Meat</option>
+                      <option value="Dry Fish">Dry Fish</option>
+                      <option value="Tea, Snacks & Drinks">Tea, Snacks &amp; Drinks</option>
+                      <option value="Super Foods">Super Foods</option>
+                      <option value="Seasonal Collection">Seasonal Collection</option>
+                      <option value="Pickles & Chutney">Pickles &amp; Chutney</option>
+                      <option value="Nuts & Dates">Nuts &amp; Dates</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="prodRegularPrice">Regular Price (৳) *</label>
+                    <input type="number" id="prodRegularPrice" class="form-control" min="0" step="0.01" placeholder="e.g. 1200" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="prodDiscountPrice">Discount Price (৳) (Optional)</label>
+                    <input type="number" id="prodDiscountPrice" class="form-control" min="0" step="0.01" placeholder="e.g. 999 (Leave empty if none)" />
+                  </div>
+                </div>
+
+                <div id="liveDiscountPreview" class="discount-preview-box">
+                  <span>Discount Calculation: No discount applied</span>
+                  <span>Selling Price: ৳0</span>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="prodStatus">Product Status *</label>
+                    <select id="prodStatus" class="form-control" required>
+                      <option value="active">Active (Visible on Storefront)</option>
+                      <option value="inactive">Inactive (Hidden from Storefront)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="prodImageUrl">Product Image URL (Direct Public HTTPS URL) *</label>
+                    <input type="url" id="prodImageUrl" class="form-control" placeholder="https://example.com/product-image.jpg" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="prodDescription">Product Description</label>
+                  <textarea id="prodDescription" class="form-control" rows="3" placeholder="Describe origin, purity, weight, and health benefits..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                  <button type="submit" id="saveProductBtn" class="btn btn-primary">💾 Save Product</button>
+                  <button type="button" id="resetFormBtn" class="btn btn-secondary">Clear Form</button>
+                </div>
+              </div>
+
+              <!-- Live Image URL Preview Panel -->
+              <div class="image-preview-panel">
+                <strong style="display: block; font-size: 0.88rem; margin-bottom: 10px; color: var(--primary-dark);">
+                  🖼️ Live Image URL Preview
+                </strong>
+                <div class="image-preview-frame">
+                  <img id="liveImagePreview" alt="Product Preview" />
+                  <div id="previewPlaceholder" class="preview-placeholder">
+                    Paste a direct public <strong>HTTPS</strong> image URL.<br />
+                    No file upload or Firebase Storage used.
+                  </div>
+                </div>
+                <div id="imgStatusMsg" class="img-status-msg"></div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Product Management Table -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>📋 Product Management</h2>
+            <div class="table-toolbar">
+              <input type="text" id="adminSearchInput" class="form-control" style="width: 220px; padding: 7px 12px;" placeholder="Search products..." />
+              <select id="adminCategoryFilter" class="form-control" style="width: 170px; padding: 7px 10px;">
+                <option value="All">All Categories</option>
+                <option value="Organic Food">Organic Food</option>
+                <option value="Honey & Sweeteners">Honey &amp; Sweeteners</option>
+                <option value="Cooking Oil & Ghee">Cooking Oil &amp; Ghee</option>
+                <option value="Rice & Grains">Rice &amp; Grains</option>
+                <option value="Spices & Herbs">Spices &amp; Herbs</option>
+                <option value="Poultry & Meat">Poultry &amp; Meat</option>
+                <option value="Dry Fish">Dry Fish</option>
+                <option value="Tea, Snacks & Drinks">Tea, Snacks &amp; Drinks</option>
+                <option value="Super Foods">Super Foods</option>
+                <option value="Seasonal Collection">Seasonal Collection</option>
+                <option value="Pickles & Chutney">Pickles &amp; Chutney</option>
+                <option value="Nuts & Dates">Nuts &amp; Dates</option>
+              </select>
+              <select id="adminStatusFilter" class="form-control" style="width: 140px; padding: 7px 10px;">
+                <option value="All">All Status</option>
+                <option value="active">Active Only</option>
+                <option value="inactive">Inactive Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thumbnail</th>
+                  <th>Product Name</th>
+                  <th>Regular Price</th>
+                  <th>Discount Price</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody">
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 36px; color: var(--text-muted);">Loading products...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: ORDERS MANAGEMENT -->
+      <div id="ordersTab" style="display: none;">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>🧾 Customer Orders</h2>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Real-time orders placed from index.html</span>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID / Date</th>
+                  <th>Customer</th>
+                  <th>Delivery Location</th>
+                  <th>Ordered Items</th>
+                  <th>Total Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 36px; color: var(--text-muted);">Loading orders...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteConfirmModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3 style="color: var(--danger); margin-bottom: 10px;">🗑️ Confirm Product Deletion</h3>
+      <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 14px;">
+        Are you sure you want to permanently delete <strong id="deleteProductName"></strong>?
+        It will be removed immediately from the live customer website.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Yes, Delete Product</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // =========================================================================
+    // FIREBASE CONFIGURATION — Replace with your Firebase Web App credentials
+    // =========================================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyA6-qxldEjQmt8xjaoeuYwIXNKrs0m76bk",
+  authDomain: "webs-bda3d.firebaseapp.com",
+  projectId: "webs-bda3d",
+  storageBucket: "webs-bda3d.firebasestorage.app",
+  messagingSenderId: "889994415307",
+  appId: "1:889994415307:web:87c49c904b0a5f10101f4e",
+  measurementId: "G-NK6C15PLD3"
+}
+    const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_API_KEY");
+    let auth = null;
+    let db = null;
+
+    if (!isFirebaseConfigured) {
+      document.getElementById("configWarning").style.display = "block";
+    } else {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    }
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let productsList = [];
+    let ordersList = [];
+    let unsubProducts = null;
+    let unsubOrders = null;
+    let pendingDeleteId = null;
+
+    // Image URL verification state: "empty" | "loading" | "valid" | "error"
+    let imageLoadState = "empty";
+    let imageValidationToken = 0;
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatPrice(val) {
+      return "৳" + (Number(val) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    function calcDiscount(regularPrice, discountPrice) {
+      const reg = Number(regularPrice) || 0;
+      const disc = Number(discountPrice);
+      const hasDiscount =
+        discountPrice !== null &&
+        discountPrice !== "" &&
+        !Number.isNaN(disc) &&
+        disc > 0 &&
+        disc < reg;
+      const pct = hasDiscount && reg > 0 ? Math.round(((reg - disc) / reg) * 100) : 0;
+      return { reg, disc: hasDiscount ? disc : null, hasDiscount, pct };
+    }
+
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function fallbackImg() {
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#f3f4f6"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-family="sans-serif" font-size="14">No Image</text></svg>`
+      );
+    }
+
+    // =========================================================================
+    // AUTHENTICATION & ADMIN ROLE VERIFICATION
+    // =========================================================================
+    const authSection = document.getElementById("authSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+    const authErrorBox = document.getElementById("authErrorBox");
+
+    function showAuthError(msg) {
+      authErrorBox.textContent = msg;
+      authErrorBox.style.display = "block";
+    }
+
+    function clearAuthError() {
+      authErrorBox.style.display = "none";
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAuthError();
+
+      if (!isFirebaseConfigured || !auth) {
+        showAuthError("Firebase is not configured yet. Update firebaseConfig in admin.htm.");
+        return;
+      }
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("loginBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        showAuthError("Login failed: " + (err.message || "Invalid email or password."));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔐 Sign In to Dashboard";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (auth) await signOut(auth);
+    });
+
+    if (auth) {
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          stopRealtimeListeners();
+          dashboardSection.style.display = "none";
+          authSection.style.display = "flex";
+          return;
+        }
+
+        // Verify user exists in Firestore `admins` collection
+        try {
+          const adminSnap = await getDoc(doc(db, "admins", user.uid));
+          if (!adminSnap.exists()) {
+            await signOut(auth);
+            showAuthError(
+              `Access Denied: UID "${user.uid}" is not registered in the Firestore 'admins' collection.`
+            );
+            return;
+          }
+
+          clearAuthError();
+          document.getElementById("adminEmailDisplay").textContent = user.email || "Admin";
+          authSection.style.display = "none";
+          dashboardSection.style.display = "block";
+          startRealtimeListeners();
+        } catch (err) {
+          console.error("Admin verification error:", err);
+          await signOut(auth);
+          showAuthError("Authorization check failed: " + err.message);
+        }
+      });
+    }
+
+    // =========================================================================
+    // REAL-TIME FIRESTORE LISTENERS
+    // =========================================================================
+    function startRealtimeListeners() {
+      stopRealtimeListeners();
+
+      const prodQuery = query(collection(db, "products"), orderBy("createdAt", "desc"));
+      unsubProducts = onSnapshot(
+        prodQuery,
+        (snapshot) => {
+          productsList = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          updateStats();
+          renderProductsTable();
+        },
+        (err) => {
+          console.error("Products snapshot error:", err);
+          showToast("Permission or database error loading products.", "error");
+        }
+      );
+
+      const ordersQuery = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+      unsubOrders = onSnapshot(
+        ordersQuery,
+        (snapshot) => {
+          ordersList = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          updateStats();
+          renderOrdersTable();
+        },
+        (err) => {
+          console.error("Orders snapshot error:", err);
+          showToast("Error loading orders: " + err.message, "error");
+        }
+      );
+    }
+
+    function stopRealtimeListeners() {
+      if (unsubProducts) {
+        unsubProducts();
+        unsubProducts = null;
+      }
+      if (unsubOrders) {
+        unsubOrders();
+        unsubOrders = null;
+      }
+    }
+
+    function updateStats() {
+      const total = productsList.length;
+      const active = productsList.filter((p) => p.status === "active").length;
+      const inactive = total - active;
+
+      const totalOrders = ordersList.length;
+      const uniqueCustomers = new Set(
+        ordersList.map((o) => (o.mobileNumber || o.customerName || "").trim()).filter(Boolean)
+      ).size;
+
+      document.getElementById("statTotalProducts").textContent = total;
+      document.getElementById("statActiveProducts").textContent = active;
+      document.getElementById("statInactiveProducts").textContent = inactive;
+      document.getElementById("statTotalOrders").textContent = totalOrders;
+      document.getElementById("statTotalCustomers").textContent = uniqueCustomers;
+      document.getElementById("tabOrderCount").textContent = totalOrders;
+    }
+
+    // =========================================================================
+    // IMAGE URL VALIDATION & LIVE PREVIEW SYSTEM
+    // =========================================================================
+    const imgUrlInput = document.getElementById("prodImageUrl");
+    const livePreview = document.getElementById("liveImagePreview");
+    const previewPlaceholder = document.getElementById("previewPlaceholder");
+    const imgStatusMsg = document.getElementById("imgStatusMsg");
+
+    function isValidHttpsUrl(str) {
+      try {
+        const parsed = new URL(str);
+        return parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    function validateAndPreviewImageUrl(rawUrl) {
+      const url = (rawUrl || "").trim();
+      const token = ++imageValidationToken;
+
+      if (!url) {
+        imageLoadState = "empty";
+        livePreview.style.display = "none";
+        livePreview.removeAttribute("src");
+        previewPlaceholder.style.display = "block";
+        imgStatusMsg.className = "img-status-msg";
+        imgStatusMsg.textContent = "";
+        return;
+      }
+
+      if (!isValidHttpsUrl(url)) {
+        imageLoadState = "error";
+        livePreview.style.display = "none";
+        previewPlaceholder.style.display = "block";
+        imgStatusMsg.className = "img-status-msg error";
+        imgStatusMsg.textContent = "✕ Invalid URL. Please enter a direct public HTTPS URL (https://...).";
+        return;
+      }
+
+      imageLoadState = "loading";
+      previewPlaceholder.style.display = "none";
+      livePreview.style.display = "none";
+      imgStatusMsg.className = "img-status-msg loading";
+      imgStatusMsg.textContent = "⏳ Loading image preview...";
+
+      const tester = new Image();
+      tester.onload = () => {
+        if (token !== imageValidationToken) return;
+        imageLoadState = "valid";
+        livePreview.src = url;
+        livePreview.style.display = "block";
+        previewPlaceholder.style.display = "none";
+        imgStatusMsg.className = "img-status-msg valid";
+        imgStatusMsg.textContent = `✓ Image loaded successfully (${tester.naturalWidth}×${tester.naturalHeight}px)`;
+      };
+      tester.onerror = () => {
+        if (token !== imageValidationToken) return;
+        imageLoadState = "error";
+        livePreview.style.display = "none";
+        previewPlaceholder.style.display = "block";
+        imgStatusMsg.className = "img-status-msg error";
+        imgStatusMsg.textContent = "✕ Image failed to load. Verify the public HTTPS image URL works in a browser.";
+      };
+      tester.src = url;
+    }
+
+    let previewDebounce = null;
+    imgUrlInput.addEventListener("input", (e) => {
+      clearTimeout(previewDebounce);
+      previewDebounce = setTimeout(() => validateAndPreviewImageUrl(e.target.value), 300);
+    });
+
+    // =========================================================================
+    // LIVE DISCOUNT CALCULATION PREVIEW
+    // =========================================================================
+    const regPriceInput = document.getElementById("prodRegularPrice");
+    const discPriceInput = document.getElementById("prodDiscountPrice");
+    const liveDiscountBox = document.getElementById("liveDiscountPreview");
+
+    function updateDiscountPreview() {
+      const reg = parseFloat(regPriceInput.value);
+      const discRaw = discPriceInput.value.trim();
+      const disc = discRaw === "" ? null : parseFloat(discRaw);
+
+      if (Number.isNaN(reg) || reg < 0) {
+        liveDiscountBox.innerHTML = `<span>Enter a valid non-negative regular price</span><span>Selling Price: ৳0</span>`;
+        return;
+      }
+
+      if (disc !== null) {
+        if (disc < 0) {
+          liveDiscountBox.innerHTML = `<span style="color:var(--danger);">✕ Discount price cannot be negative</span><span>Invalid</span>`;
+          return;
+        }
+        if (disc > reg) {
+          liveDiscountBox.innerHTML = `<span style="color:var(--danger);">✕ Discount price cannot exceed regular price</span><span>Invalid</span>`;
+          return;
+        }
+        if (disc > 0 && disc < reg) {
+          const pct = Math.round(((reg - disc) / reg) * 100);
+          const save = reg - disc;
+          liveDiscountBox.innerHTML = `
+            <span>🏷️ Discount: <strong>${pct}% OFF</strong> (Customer saves ${formatPrice(save)})</span>
+            <span>Selling Price: <strong>${formatPrice(disc)}</strong></span>
+          `;
+          return;
+        }
+      }
+
+      liveDiscountBox.innerHTML = `
+        <span>Discount Calculation: No discount applied</span>
+        <span>Selling Price: <strong>${formatPrice(reg)}</strong></span>
+      `;
+    }
+
+    regPriceInput.addEventListener("input", updateDiscountPreview);
+    discPriceInput.addEventListener("input", updateDiscountPreview);
+
+    // =========================================================================
+    // ADD / EDIT PRODUCT FORM SUBMISSION
+    // =========================================================================
+    function resetProductForm() {
+      document.getElementById("productForm").reset();
+      document.getElementById("editingProductId").value = "";
+      document.getElementById("formPanelTitle").textContent = "➕ Add New Product";
+      document.getElementById("saveProductBtn").textContent = "💾 Save Product";
+      document.getElementById("cancelEditBtn").style.display = "none";
+      validateAndPreviewImageUrl("");
+      updateDiscountPreview();
+    }
+
+    document.getElementById("resetFormBtn").addEventListener("click", resetProductForm);
+    document.getElementById("cancelEditBtn").addEventListener("click", resetProductForm);
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const editingId = document.getElementById("editingProductId").value.trim();
+      const name = document.getElementById("prodName").value.trim();
+      const category = document.getElementById("prodCategory").value.trim();
+      const regularPrice = parseFloat(regPriceInput.value);
+      const discRaw = discPriceInput.value.trim();
+      const discountPrice = discRaw === "" ? null : parseFloat(discRaw);
+      const status = document.getElementById("prodStatus").value;
+      const imageUrl = imgUrlInput.value.trim();
+      const description = document.getElementById("prodDescription").value.trim();
+
+      // Strict Validations
+      if (!name) {
+        showToast("Product name is required.", "error");
+        return;
+      }
+      if (!category) {
+        showToast("Category is required.", "error");
+        return;
+      }
+      if (!imageUrl || !isValidHttpsUrl(imageUrl)) {
+        showToast("A valid public HTTPS image URL is required.", "error");
+        return;
+      }
+      if (imageLoadState === "error") {
+        showToast("Cannot save: The image URL failed to load.", "error");
+        return;
+      }
+      if (Number.isNaN(regularPrice) || regularPrice < 0) {
+        showToast("Regular price must be 0 or greater.", "error");
+        return;
+      }
+      if (discountPrice !== null) {
+        if (Number.isNaN(discountPrice) || discountPrice < 0) {
+          showToast("Discount price cannot be negative.", "error");
+          return;
+        }
+        if (discountPrice > regularPrice) {
+          showToast("Discount price cannot exceed regular price.", "error");
+          return;
+        }
+      }
+
+      const normalizedDiscount =
+        discountPrice !== null && discountPrice > 0 && discountPrice < regularPrice
+          ? discountPrice
+          : null;
+
+      const saveBtn = document.getElementById("saveProductBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = editingId ? "Updating..." : "Saving...";
+
+      try {
+        if (editingId) {
+          await updateDoc(doc(db, "products", editingId), {
+            name,
+            imageUrl,
+            regularPrice,
+            discountPrice: normalizedDiscount,
+            category,
+            description,
+            status,
+            updatedAt: serverTimestamp()
+          });
+          showToast(`✓ Updated "${name}" successfully!`);
+        } else {
+          await addDoc(collection(db, "products"), {
+            name,
+            imageUrl,
+            regularPrice,
+            discountPrice: normalizedDiscount,
+            category,
+            description,
+            status,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          showToast(`✓ Added "${name}" to Firestore!`);
+        }
+
+        resetProductForm();
+      } catch (err) {
+        console.error("Save product error:", err);
+        showToast("Failed to save product: " + (err.message || "Permission denied"), "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = document.getElementById("editingProductId").value ? "💾 Update Product" : "💾 Save Product";
+      }
+    });
+
+    // =========================================================================
+    // PRODUCT TABLE RENDERING & ACTIONS (EDIT / TOGGLE / DELETE)
+    // =========================================================================
+    function renderProductsTable() {
+      const tbody = document.getElementById("productsTableBody");
+      const searchQ = document.getElementById("adminSearchInput").value.trim().toLowerCase();
+      const catFilter = document.getElementById("adminCategoryFilter").value;
+      const statusFilter = document.getElementById("adminStatusFilter").value;
+
+      const filtered = productsList.filter((p) => {
+        const matchesSearch =
+          !searchQ ||
+          (p.name || "").toLowerCase().includes(searchQ) ||
+          (p.category || "").toLowerCase().includes(searchQ);
+        const matchesCat = catFilter === "All" || p.category === catFilter;
+        const matchesStatus = statusFilter === "All" || p.status === statusFilter;
+        return matchesSearch && matchesCat && matchesStatus;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 36px; color: var(--text-muted);">
+              No products found matching current filters.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((p) => {
+          const calc = calcDiscount(p.regularPrice, p.discountPrice);
+          const isActive = p.status === "active";
+          return `
+            <tr>
+              <td>
+                <img class="table-thumb" src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" onerror="this.src='${fallbackImg()}'" />
+              </td>
+              <td>
+                <strong style="display:block; color:var(--text);">${escapeHtml(p.name)}</strong>
+                <span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml((p.description || "").slice(0, 55))}${(p.description || "").length > 55 ? "..." : ""}</span>
+              </td>
+              <td><strong>${formatPrice(calc.reg)}</strong></td>
+              <td>
+                ${
+                  calc.hasDiscount
+                    ? `<strong style="color:var(--primary);">${formatPrice(calc.disc)}</strong><span class="badge-discount">-${calc.pct}%</span>`
+                    : `<span style="color:var(--text-muted);">—</span>`
+                }
+              </td>
+              <td>${escapeHtml(p.category || "—")}</td>
+              <td>
+                <button type="button" class="status-pill ${isActive ? "active" : "inactive"}" title="Click to toggle Active/Inactive" onclick="toggleProductStatus('${escapeHtml(p.id)}', '${isActive ? "inactive" : "active"}')">
+                  ${isActive ? "● Active" : "○ Inactive"}
+                </button>
+              </td>
+              <td>
+                <div class="action-btns">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="startEditProduct('${escapeHtml(p.id)}')">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="askDeleteProduct('${escapeHtml(p.id)}')">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("adminSearchInput").addEventListener("input", renderProductsTable);
+    document.getElementById("adminCategoryFilter").addEventListener("change", renderProductsTable);
+    document.getElementById("adminStatusFilter").addEventListener("change", renderProductsTable);
+
+    window.startEditProduct = function (id) {
+      const prod = productsList.find((p) => p.id === id);
+      if (!prod) return;
+
+      document.getElementById("editingProductId").value = prod.id;
+      document.getElementById("prodName").value = prod.name || "";
+      document.getElementById("prodCategory").value = prod.category || "";
+      document.getElementById("prodRegularPrice").value = prod.regularPrice ?? "";
+      document.getElementById("prodDiscountPrice").value = prod.discountPrice ?? "";
+      document.getElementById("prodStatus").value = prod.status || "active";
+      document.getElementById("prodImageUrl").value = prod.imageUrl || "";
+      document.getElementById("prodDescription").value = prod.description || "";
+
+      document.getElementById("formPanelTitle").textContent = `✏️ Edit Product: ${prod.name}`;
+      document.getElementById("saveProductBtn").textContent = "💾 Update Product";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+
+      validateAndPreviewImageUrl(prod.imageUrl || "");
+      updateDiscountPreview();
+      document.getElementById("productFormPanel").scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.toggleProductStatus = async function (id, newStatus) {
+      try {
+        await updateDoc(doc(db, "products", id), {
+          status: newStatus,
+          updatedAt: serverTimestamp()
+        });
+        showToast(`Product status set to ${newStatus.toUpperCase()}`);
+      } catch (err) {
+        showToast("Failed to update status: " + err.message, "error");
+      }
+    };
+
+    window.askDeleteProduct = function (id) {
+      const prod = productsList.find((p) => p.id === id);
+      if (!prod) return;
+      pendingDeleteId = id;
+      document.getElementById("deleteProductName").textContent = prod.name;
+      document.getElementById("deleteConfirmModal").classList.add("open");
+    };
+
+    window.closeDeleteModal = function () {
+      pendingDeleteId = null;
+      document.getElementById("deleteConfirmModal").classList.remove("open");
+    };
+
+    document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
+      if (!pendingDeleteId) return;
+      const btn = document.getElementById("confirmDeleteBtn");
+      btn.disabled = true;
+      btn.textContent = "Deleting...";
+
+      try {
+        await deleteDoc(doc(db, "products", pendingDeleteId));
+        if (document.getElementById("editingProductId").value === pendingDeleteId) {
+          resetProductForm();
+        }
+        closeDeleteModal();
+        showToast("Product permanently deleted.");
+      } catch (err) {
+        showToast("Delete failed: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Yes, Delete Product";
+      }
+    });
+
+    // =========================================================================
+    // ORDERS TABLE & STATUS UPDATES
+    // =========================================================================
+    function renderOrdersTable() {
+      const tbody = document.getElementById("ordersTableBody");
+      if (!ordersList.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 36px; color: var(--text-muted);">
+              No customer orders placed yet.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = ordersList
+        .map((o) => {
+          const dateStr = o.createdAt?.toDate
+            ? o.createdAt.toDate().toLocaleString()
+            : "Just now";
+          const itemsSummary = (o.items || [])
+            .map((i) => `${escapeHtml(i.name)} × ${i.quantity}`)
+            .join("<br>");
+
+          return `
+            <tr>
+              <td>
+                <strong style="font-size:0.8rem; color:var(--primary-dark);">${escapeHtml(o.id)}</strong>
+                <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(dateStr)}</div>
+              </td>
+              <td>
+                <strong>${escapeHtml(o.customerName)}</strong>
+                <div style="font-size:0.82rem; color:var(--text-secondary);">📞 ${escapeHtml(o.mobileNumber)}</div>
+              </td>
+              <td>
+                <strong>${escapeHtml(o.district)}</strong>
+                <div style="font-size:0.8rem; color:var(--text-muted); max-width:220px;">${escapeHtml(o.deliveryAddress)}</div>
+                ${o.deliveryNotes ? `<div style="font-size:0.76rem; color:#b45309;">Note: ${escapeHtml(o.deliveryNotes)}</div>` : ""}
+              </td>
+              <td style="font-size:0.82rem;">${itemsSummary}</td>
+              <td>
+                <strong style="color:var(--primary);">${formatPrice(o.totalAmount)}</strong>
+                <div style="font-size:0.74rem; color:var(--text-muted);">Delivery: ${formatPrice(o.deliveryCharge)}</div>
+              </td>
+              <td>
+                <select class="order-status-select" onchange="updateOrderStatus('${escapeHtml(o.id)}', this.value)">
+                  <option value="pending" ${o.status === "pending" ? "selected" : ""}>Pending</option>
+                  <option value="confirmed" ${o.status === "confirmed" ? "selected" : ""}>Confirmed</option>
+                  <option value="shipped" ${o.status === "shipped" ? "selected" : ""}>Shipped</option>
+                  <option value="delivered" ${o.status === "delivered" ? "selected" : ""}>Delivered</option>
+                  <option value="cancelled" ${o.status === "cancelled" ? "selected" : ""}>Cancelled</option>
+                </select>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    window.updateOrderStatus = async function (orderId, newStatus) {
+      try {
+        await updateDoc(doc(db, "orders", orderId), { status: newStatus });
+        showToast(`Order status updated to ${newStatus.toUpperCase()}`);
+      } catch (err) {
+        showToast("Failed to update order: " + err.message, "error");
+      }
+    };
+
+    // =========================================================================
+    // TAB SWITCHING
+    // =========================================================================
+    document.querySelectorAll(".nav-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        document.getElementById("productsTab").style.display = target === "productsTab" ? "block" : "none";
+        document.getElementById("ordersTab").style.display = target === "ordersTab" ? "block" : "none";
+      });
+    });
+  </script>
+</body>
+</html>
+```
+
+---
+
+## 3. Firebase, Firestore, Admin & Deployment Setup Instructions
+
+Follow these exact steps to connect and deploy your two-file e-commerce platform securely.
+
+### Step 1: Firebase Project Setup
+1. Open the [Firebase Console](https://console.firebase.google.com/) and click **Add project** (e.g., `khaas-harvest-store`).
+2. Once created, click the **Web (`</>`)** icon on the Project Overview page to register a Web App.
+3. Give it a nickname (e.g., `Khaas Storefront`) and copy the `firebaseConfig` object (`apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`).
+4. Paste your exact `firebaseConfig` object into **both**:
+   - `index.html` (around line 973)
+   - `admin.htm` (around line 552)
+5. Do **not** enable or use Firebase Storage—images are handled exclusively via public external HTTPS URLs.
+
+---
+
+### Step 2: Firestore Database Setup
+1. In the Firebase Console sidebar, go to **Build → Firestore Database** and click **Create database**.
+2. Choose **Start in production mode** and select a nearby region (e.g., `asia-south1` Mumbai or `asia-southeast1` Singapore for low latency in Bangladesh).
+3. Collections used automatically by the app:
+   - `products` — Stores all grocery items (`name`, `imageUrl`, `regularPrice`, `discountPrice`, `category`, `description`, `status`, `createdAt`, `updatedAt`).
+   - `orders` — Created automatically when customers confirm checkout on `index.html`.
+   - `admins` — Stores authorized admin UIDs (created manually in Step 3 below).
+
+---
+
+### Step 3: Admin Account Setup (Authentication + Firestore Role)
+1. In Firebase Console, go to **Build → Authentication → Get started**.
+2. Under **Sign-in method**, enable **Email/Password** and click **Save**.
+3. Go to the **Users** tab and click **Add user**:
+   - Enter your admin email (e.g., `admin@khaasharvest.com`) and a strong password.
+   - Click **Add user**, then **copy the User UID** shown in the table.
+4. Go back to **Build → Firestore Database → Data** tab:
+   - Click **+ Start collection** → Collection ID: `admins`.
+   - Set **Document ID** to the exact **User UID** you just copied.
+   - Add fields:
+     - `email` (string): `admin@khaasharvest.com`
+     - `role` (string): `admin`
+   - Click **Save**.
+
+> **Why this is secure:** Only users who both sign in with Firebase Authentication **and** have a matching document in the `admins` collection are permitted by Firestore Security Rules to add, edit, deactivate, or delete products and view customer orders. Nobody can write to `admins` from the client.
+
+---
+
+### Step 4: Firestore Security Rules
+In Firebase Console → **Firestore Database → Rules**, replace the existing rules with the following and click **Publish**:
+
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'name', 'imageUrl', 'regularPrice', 'category', 'status'
+        ])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 200
+        && data.imageUrl is string && data.imageUrl.matches('^https://.*')
+        && data.category is string && data.category.size() > 0
+        && data.regularPrice is number && data.regularPrice >= 0
+        && (
+          !('discountPrice' in data) ||
+          data.discountPrice == null ||
+          (data.discountPrice is number && data.discountPrice >= 0 && data.discountPrice <= data.regularPrice)
+        )
+        && data.status in ['active', 'inactive'];
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'customerName', 'mobileNumber', 'district', 'deliveryAddress', 'items', 'totalAmount', 'status'
+        ])
+        && data.customerName is string && data.customerName.size() > 0
+        && data.mobileNumber is string && data.mobileNumber.size() >= 10
+        && data.district is string && data.district.size() > 0
+        && data.deliveryAddress is string && data.deliveryAddress.size() > 0
+        && data.items is list && data.items.size() > 0
+        && data.totalAmount is number && data.totalAmount >= 0
+        && data.status == 'pending';
+    }
+
+    // Admins collection: read-only for the authenticated user checking their own doc
+    match /admins/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Products collection: public can read active items only; admins have full validated CRUD
+    match /products/{productId} {
+      allow read: if resource.data.status == 'active' || isAdmin();
+      allow create, update: if isAdmin() && isValidProduct(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Orders collection: anyone can submit a valid pending order; only admins can read/manage orders
+    match /orders/{orderId} {
+      allow create: if isValidOrder(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}
